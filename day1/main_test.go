@@ -6,257 +6,232 @@ import (
 	"github.com/stretchr/testify/assert"
 )
 
-func TestConvertInstructionsToList_ReturnsEmptySliceForEmptyInstructions(t *testing.T) {
+func TestConvertInstructionsIntToList_ReturnsEmptySliceForEmptyInput(t *testing.T) {
 	input := ""
 
-	output := ConvertInstructionsToList(input)
+	output := ConvertInstructionsIntToList(input)
 	
 	outputLength := len(output)
 
-	assert.Equal(t, 1, outputLength, "Output length should be 1")
+	assert.Equal(t, 0, outputLength, "Output length should be 0")
 }
 
-func TestConvertInstructionsToList_ReturnsSingleSliceForSingleInstruction(t *testing.T) {
-	input := "L68"
+func TestConvertInstructionsIntToList_ReturnsSingleSliceForSingleIntInput(t *testing.T) {
+	input := "57"
 
-	output := ConvertInstructionsToList(input)
+	output := ConvertInstructionsIntToList(input)
 	outputLength := len(output)
-	firstExpected := "L68"
+	firstExpected := 57
 
 	assert.Equal(t, 1, outputLength, "Output length should be 1")
 	assert.Equal(t, firstExpected, output[0], "Index 1 is incorrect")
 }
 
-func TestConvertInstructionsToList_ReturnsSliceForMultiLineInstructions(t *testing.T) {
-	input := `L68
-L30
-R48`
+func TestConvertInstructionsIntToList_ReturnsSliceForMultiLineIntInput(t *testing.T) {
+	input := `57
+57
+55`
 
-	output := ConvertInstructionsToList(input)
+	output := ConvertInstructionsIntToList(input)
 	outputLength := len(output)
-	firstExpected := "L68"
-	secondExpected := "L30"
-	thirExpected := "R48"
+	firstExpected := 57
+	secondExpected := 57
+	thirdExpected := 55
 
 	assert.Equal(t, 3, outputLength, "Output length should be 3")
 	assert.Equal(t, firstExpected, output[0], "Index 1 is incorrect")
 	assert.Equal(t, secondExpected, output[1], "Index 2 is incorrect")
-	assert.Equal(t, thirExpected, output[2], "Index 3 is incorrect")
+	assert.Equal(t, thirdExpected, output[2], "Index 3 is incorrect")
 }
 
-func TestMakeMove_ShouldMoveLeft_NoMinNumCycleNeeded(t *testing.T) {
-	direction := "L"
-	numOfMoves := 2
-	currentPosition := 10
-	minNum := 0
-	maxNum := 99
+func TestCountIntOccurances_ReturnsMapOfCounts_SingleCounts_ShouldExist(t *testing.T) {
+	input := []int{57}
 
-	newLocation, _ := MakeMove(direction, numOfMoves, currentPosition, minNum, maxNum)
+	output := CountIntOccurances(input)
 
-	assert.Equal(t, 8, newLocation, "New location incorrect")
+	getTestValueCount, ok := output[57]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 1, getTestValueCount, "test value should be 1")
+
+	input = []int{57, 55}
+
+	output = CountIntOccurances(input)
+
+	getTestValueCount, ok = output[57]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 1, getTestValueCount, "test value should be 1")
+
+	getTestValueCount, ok = output[55]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 1, getTestValueCount, "test value should be 1")
 }
 
-func TestMakeMove_ShouldMoveRight_NoMinNumCycleNeeded(t *testing.T) {
-	direction := "R"
-	numOfMoves := 4
-	currentPosition := 6
-	minNum := 0
-	maxNum := 99
+func TestCountIntOccurances_ReturnsNotExists(t *testing.T) {
+	input := []int{57}
 
-	newLocation, _ := MakeMove(direction, numOfMoves, currentPosition, minNum, maxNum)
+	output := CountIntOccurances(input)
 
-	assert.Equal(t, 10, newLocation, "New location incorrect")
+	_, ok := output[58]
+
+	assert.Equal(t, false, ok, "ok should be true")
 }
 
-func TestMakeMove_ShouldMoveLeft_HitsMinNum_ShouldMoveToMaxNumCycleRound(t *testing.T) {
-	direction := "L"
-	numOfMoves := 3
-	currentPosition := 2
-	minNum := 0
-	maxNum := 99
+func TestCountIntOccurances_ReturnsMapOfCounts_MultipleCounts_ShouldExist(t *testing.T) {
+	input := []int{57, 57, 57, 57, 57}
 
-	newLocation, _ := MakeMove(direction, numOfMoves, currentPosition, minNum, maxNum)
+	output := CountIntOccurances(input)
 
-	assert.Equal(t, 99, newLocation, "New location incorrect")
+	getTestValueCount, ok := output[57]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 5, getTestValueCount, "test value should be 5")
+
+	input = []int{1, 1, 2, 2, 3, 3}
+
+	output = CountIntOccurances(input)
+
+	getTestValueCount, ok = output[1]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 2, getTestValueCount, "test value should be 2")
+
+	getTestValueCount, ok = output[2]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 2, getTestValueCount, "test value should be 2")
+
+	getTestValueCount, ok = output[3]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 2, getTestValueCount, "test value should be 2")
 }
 
-func TestMakeMove_ShouldMoveLeft_HitsMinNum_ShouldMoveToMaxNum_AndContinueWithLargerNum(t *testing.T) {
-	direction := "L"
-	numOfMoves := 5
-	currentPosition := 2
-	minNum := 0
-	maxNum := 99
+func TestGetHighestCount_ReturnsZeroForEmptySlice(t *testing.T) {
+	input := map[int]int{}
 
-	newLocation, _ := MakeMove(direction, numOfMoves, currentPosition, minNum, maxNum)
+	_, value := GetHighestCount(input)
 
-	assert.Equal(t, 97, newLocation, "New location incorrect")
+	assert.Equal(t, 0, value, "value")
 }
 
-func TestMakeMove_ShouldMoveRight_HitsMaxNum_ShouldMoveToMinNumCycleRound(t *testing.T) {
-	direction := "R"
-	numOfMoves := 3
-	currentPosition := 96
-	minNum := 0
-	maxNum := 99
+func TestGetHighestCount_ReturnsCountForSingleElem(t *testing.T) {
+	input := map[int]int{}
+	input[57] = 1
 
-	newLocation, _ := MakeMove(direction, numOfMoves, currentPosition, minNum, maxNum)
+	key, value := GetHighestCount(input)
 
-	assert.Equal(t, 99, newLocation, "New location incorrect")
+	assert.Equal(t, 57, key, "key should be 57")
+	assert.Equal(t, 1, value, "value should be 1")
 }
 
-func TestMakeMove_ShouldMoveRight_HitsMaxNum_ShouldMoveToMinNum_AndContinueWithLargerNum(t *testing.T) {
-	direction := "R"
-	numOfMoves := 5
-	currentPosition := 97
-	minNum := 0
-	maxNum := 99
+func TestGetHighestCount_ReturnsHighestCountForMultipleElems(t *testing.T) {
+	input := map[int]int{}
+	input[57] = 2
+	input[55] = 1
 
-	newLocation, _ := MakeMove(direction, numOfMoves, currentPosition, minNum, maxNum)
+	key, value := GetHighestCount(input)
 
-	assert.Equal(t, 2, newLocation, "New location incorrect")
+	assert.Equal(t, 57, key, "key should be 57")
+	assert.Equal(t, 2, value, "value should be 2")
 }
 
-func TestMakeMove_ShouldReturnNumOfZeroClicks_NoneWhenMovingRight(t *testing.T) {
-	direction := "R"
-	numOfMoves := 1
-	currentPosition := 97
-	minNum := 0
-	maxNum := 99
+func TestGetLowestCount_ReturnsZeroForEmptySlice(t *testing.T) {
+	input := map[int]int{}
 
-	_, zeroClicksCount := MakeMove(direction, numOfMoves, currentPosition, minNum, maxNum)
+	_, value := GetLowestCount(input)
 
-	assert.Equal(t, 0, zeroClicksCount, "Incorrect zero count")
+	assert.Equal(t, 0, value, "value")
 }
 
-func TestMakeMove_ShouldReturnNumOfZeroClicks_OneWhenMovingRight(t *testing.T) {
-	direction := "R"
-	numOfMoves := 3
-	currentPosition := 97
-	minNum := 0
-	maxNum := 99
+func TestGetLowestCount_ReturnsCountForSingleElem(t *testing.T) {
+	input := map[int]int{}
+	input[57] = 1
 
-	_, zeroClicksCount := MakeMove(direction, numOfMoves, currentPosition, minNum, maxNum)
+	key, value := GetLowestCount(input)
 
-	assert.Equal(t, 1, zeroClicksCount, "Incorrect zero count")
+	assert.Equal(t, 57, key, "key should be 57")
+	assert.Equal(t, 1, value, "value should be 1")
 }
 
-func TestMakeMove_ShouldReturnNumOfZeroClicks_NoneWhenMovingLeft(t *testing.T) {
-	direction := "L"
-	numOfMoves := 1
-	currentPosition := 3
-	minNum := 0
-	maxNum := 99
+func TestGetLowestCount_ReturnsHighestCountForMultipleElems(t *testing.T) {
+	input := map[int]int{}
+	input[57] = 2
+	input[55] = 1
 
-	_, zeroClicksCount := MakeMove(direction, numOfMoves, currentPosition, minNum, maxNum)
+	key, value := GetLowestCount(input)
 
-	assert.Equal(t, 0, zeroClicksCount, "Incorrect zero count")
+	assert.Equal(t, 55, key, "key should be 55")
+	assert.Equal(t, 1, value, "value should be 1")
+
+	testInput := map[int]int{}
+	testInput[43] = 5
+	testInput[45] = 52
+	testInput[55] = 1
+	testInput[57] = 6 
+	testInput[76] = 4 
+	testInput[78] = 3 
+
+	key, value = GetLowestCount(input)
+
+	assert.Equal(t, 55, key, "key should be 55")
+	assert.Equal(t, 1, value, "value should be 1")
 }
 
-func TestMakeMove_ShouldReturnNumOfZeroClicks_OneWhenMovingLeft(t *testing.T) {
-	direction := "L"
-	numOfMoves := 3
-	currentPosition := 1
-	minNum := 0
-	maxNum := 99
+func TestPart1_WithTestInput(t *testing.T) {
+	input := `57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76`
 
-	_, zeroClicksCount := MakeMove(direction, numOfMoves, currentPosition, minNum, maxNum)
+	output := Part1(input)
 
-	assert.Equal(t, 1, zeroClicksCount, "Incorrect zero count")
+	assert.Equal(t, 186276, output, "output should be 186276")
 }
 
-func TestMakeMove_ShouldReturnNumOfZeroClicks_CountMultipleTimes(t *testing.T) {
-	direction := "R"
-	numOfMoves := 1000
-	currentPosition := 50
-	minNum := 0
-	maxNum := 99
+func TestPart2_WithTestInput(t *testing.T) {
+	input := `57
+57
+55
+57
+76
+78
+57
+45
+43
+78
+43
+76
+43
+78
+57
+45
+57
+76
+43
+43
+76`
 
-	_, zeroClicksCount := MakeMove(direction, numOfMoves, currentPosition, minNum, maxNum)
+	output := Part2(input)
 
-	assert.Equal(t, 10, zeroClicksCount, "Incorrect zero count")
-}
-
-func TestPart1_ShouldRunInstructions_SingleInstruction_NoZerosHit(t *testing.T) {
-	input := "L68"
-	minNum, maxNum, startingPosition := 0, 99, 50
-
-	output := Part1(input, minNum, maxNum, startingPosition)
-
-	assert.Equal(t, 0, output, "Incorrect password output")
-}
-
-func TestPart1_ShouldRunInstructions_MultipleInstructions_ZeroHitOnce(t *testing.T) {
-	input := `L68
-L30
-R48`
-	minNum, maxNum, startingPosition := 0, 99, 50
-
-	output := Part1(input, minNum, maxNum, startingPosition)
-
-	assert.Equal(t, 1, output, "Incorrect password output")
-}
-
-func TestPart1_ShouldRunInstructions_WorksWithPuzzleTestFullInput(t *testing.T) {
-	input := `L68
-L30
-R48
-L5
-R60
-L55
-L1
-L99
-R14
-L82`
-	minNum, maxNum, startingPosition := 0, 99, 50
-
-	output := Part1(input, minNum, maxNum, startingPosition)
-
-	assert.Equal(t, 3, output, "Incorrect password output")
-}
-
-func TestPart2_ShouldRunInstructions_SingleInstruction_NoZerosHit(t *testing.T) {
-	input := "L1"
-	minNum, maxNum, startingPosition := 0, 99, 50
-
-	output := Part2(input, minNum, maxNum, startingPosition)
-
-	assert.Equal(t, 0, output, "Incorrect zero hit count")
-}
-
-func TestPart2_ShouldRunInstructions_SingleInstruction_OneZeroHit(t *testing.T) {
-	input := "L68"
-	minNum, maxNum, startingPosition := 0, 99, 50
-
-	output := Part2(input, minNum, maxNum, startingPosition)
-
-	assert.Equal(t, 1, output, "Incorrect zero hit count")
-}
-
-func TestPart2_ShouldRunInstructions_MultipleInstructions_MultipleZerosHit(t *testing.T) {
-	input := `L68
-L30
-R48`
-	minNum, maxNum, startingPosition := 0, 99, 50
-
-	output := Part2(input, minNum, maxNum, startingPosition)
-
-	assert.Equal(t, 2, output, "Incorrect zero hit count")
-}
-
-func TestPart2_ShouldRunInstructions_WorksWithPuzzleTestFullInput(t *testing.T) {
-	input := `L68
-L30
-R48
-L5
-R60
-L55
-L1
-L99
-R14
-L82`
-	minNum, maxNum, startingPosition := 0, 99, 50
-
-	output := Part2(input, minNum, maxNum, startingPosition)
-
-	assert.Equal(t, 6, output, "Incorrect zero hit count")
+	assert.Equal(t, 193050, output, "output should be 193050")
 }

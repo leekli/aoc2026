@@ -2,10 +2,24 @@ package main
 
 import (
 	"fmt"
+	"math"
 	"os"
 	"strconv"
 	"strings"
 )
+
+// find 6 types of things with id numbers on all the containers (crates, tanks, boxes and bins)
+// find what id numbers mean
+// elves trying find 3 of the 6 things: contraptions, gizmos, and apparatuses
+
+// part 1...
+// find the 3 most common IDs in the list
+// once found, * them together to get answer
+
+// part 2...
+// find remaining 3 things:thingamabobs, thingamajigs, and screws.
+// focus on: thingamajig, thingamabob, or a screw (OR!!!)
+// identify 3 least common IDs (reverse of p1)
 
 func main() {
 	// Data setup
@@ -15,99 +29,73 @@ func main() {
 		os.Exit(-1)
 	}
 
-	// Vars for both parts
-	minNum, maxNum := 0, 99
-	startingPosition := 50
-
 	// Part 1
-	p1Output := Part1(rawInput, minNum, maxNum, startingPosition)
+	part1Result := Part1(rawInput)
 
-	fmt.Printf("Day 1, Part 1 Output: %d\n", p1Output)
+	fmt.Println("Day 1, Part 1 result: ", part1Result)
 
 	// Part 2
-	p2Output := Part2(rawInput, minNum, maxNum, startingPosition)
+	part2Result := Part2(rawInput)
 
-	fmt.Printf("Day 1, Part 2 Output: %d\n", p2Output)
+	fmt.Println("Day 1, Part 2 result: ", part2Result)
 }
 
-func Part1(input string, minNum int, maxNum int, startingPosition int) int {
-	dialInstructions := ConvertInstructionsToList(input)
+func Part1(input string) int {
+	// put input into ConvertInstructionsIntToList
+	intList := ConvertInstructionsIntToList(input)
+	
+	// put into CountIntOccurances
+	countOcc := CountIntOccurances(intList)
 
-	finalPassword := 0
+	// 3x: getHighestCount and delete map entry DeleteMapEntry (put numbers into 3 item array)
+	topCounts := []int{}
 
-	// Staring Position for the challenge is 50
-	position := startingPosition
+	for i := 0; i < 3; i++ {
+		topCountKey, _ := GetHighestCount(countOcc)
 
-	for i := 0; i < len(dialInstructions); i++ {
-		instruction := dialInstructions[i]
+		topCounts = append(topCounts, topCountKey)
 
-		// On current instruction, seperate out the L or R and leave just the number
-		if len(instruction) < 2 {
-            continue // skip invalid lines
-        }
-
-		directionToGo := instruction[:1]
-
-		movesStr := instruction[1:]
-        movesToMake, err := strconv.Atoi(movesStr)
-
-        if err != nil {
-            fmt.Printf("Invalid number in instruction: %s\n", instruction)
-            continue
-        }
-
-		// Submit direction and number to MakeMove()
-		newLocation, _ := MakeMove(directionToGo, movesToMake, position, minNum, maxNum)
-
-		// If returned location is 0, increment 'finalPassword' +1
-		if newLocation == 0 {
-			finalPassword++
-		}
-
-		// Update position to where latest position now is
-		position = newLocation
+		DeleteMapEntry(countOcc, topCountKey)
 	}
 
-	return finalPassword
+	// multiply 3 numbers
+	result := 1
+
+    for _, num := range topCounts {
+        result *= num
+    }
+
+	// return result
+	return result
 }
 
-func Part2(input string, minNum int, maxNum int, startingPosition int) int {
-	dialInstructions := ConvertInstructionsToList(input)
+func Part2(input string) int {
+	// put input into ConvertInstructionsIntToList
+	intList := ConvertInstructionsIntToList(input)
+	
+	// put into CountIntOccurances
+	countOcc := CountIntOccurances(intList)
 
-	totalZeroClicks := 0
+	// 3x: getLowestCount and delete map entry DeleteMapEntry (put numbers into 3 item array)
+	lowestCounts := []int{}
 
-	// Staring Position for the challenge is 50
-	position := startingPosition
+	for i := 0; i < 3; i++ {
+		topCountKey, _ := GetLowestCount(countOcc)
 
-	for i := 0; i < len(dialInstructions); i++ {
-		instruction := dialInstructions[i]
+		lowestCounts = append(lowestCounts, topCountKey)
 
-		// On current instruction, seperate out the L or R and leave just the number
-		if len(instruction) < 2 {
-            continue // skip invalid lines
-        }
-
-		directionToGo := instruction[:1]
-
-		movesStr := instruction[1:]
-        movesToMake, err := strconv.Atoi(movesStr)
-
-        if err != nil {
-            fmt.Printf("Invalid number in instruction: %s\n", instruction)
-            continue
-        }
-
-		// Submit direction and number to MakeMove()
-		newLocation, numOfZeroClicksThisInstruction := MakeMove(directionToGo, movesToMake, position, minNum, maxNum)
-
-		// Add number of 'zero clicks' hit in this iteration to current running total
-		totalZeroClicks += numOfZeroClicksThisInstruction
-
-		// Update position to where latest position now is
-		position = newLocation
+		DeleteMapEntry(countOcc, topCountKey)
 	}
 
-	return totalZeroClicks
+	// multiply 3 numbers
+	result := 1
+
+    for _, num := range lowestCounts {
+        result *= num
+    }
+
+	// return result
+	return result
 }
 
 func readFileToString(filePath string) (string, error) {
@@ -120,39 +108,84 @@ func readFileToString(filePath string) (string, error) {
 	return string(content), nil
 }
 
-func ConvertInstructionsToList(input string) []string {
-	return strings.Split(input, "\n")
+func ConvertInstructionsIntToList(input string) []int {
+	var intList []int
+
+	if len(input) == 0 || input == "" {
+		return intList
+	}
+
+	strList := strings.Split(input, "\n")
+
+	for i := 0; i < len(strList); i++ {
+		convInt, err := strconv.Atoi(strList[i]);
+
+		if err != nil {
+        	panic(err)
+    	}
+
+		intList = append(intList, convInt)
+	}
+
+	return intList
 }
 
-func MakeMove(direction string, numOfMoves int, currentPosition int, minNum int, maxNum int) (int, int) {
-	location := currentPosition
-	totalNumOfZeroClicks := 0
+func CountIntOccurances(input []int) map[int]int {
+	occCount := make(map[int]int)
 
-	for i := 1; i <= numOfMoves; i++ {
-		if direction == "L" {
-			location -= 1
+	for i := 0; i < len(input); i++ {
+		elem := input[i]
 
-			if location < minNum {
-				location = maxNum
-			}
+		_, ok := occCount[elem]
 
-			if location == 0 {
-				totalNumOfZeroClicks++
-			}
-		}
-
-		if direction == "R" {
-			location += 1
-
-			if location > maxNum {
-				location = minNum
-			}
-
-			if location == 0 {
-				totalNumOfZeroClicks++
-			}
+		if ok {
+			occCount[elem]++
+		} else {
+			occCount[elem] = 1
 		}
 	}
 
-	return location, totalNumOfZeroClicks
+	return occCount
+}
+
+func GetHighestCount(input map[int]int) (int, int) {
+	highestCountMapKey := 0
+	highestCountValue := 0
+
+	if len(input) == 0 {
+		return highestCountMapKey, highestCountValue
+	}
+
+	for key, value := range input {
+		if value > highestCountValue {
+			highestCountMapKey = key
+			highestCountValue = value
+		}
+	}
+
+	return highestCountMapKey, highestCountValue
+}
+
+func GetLowestCount(input map[int]int) (int, int) {
+	lowestCountMapKey := 0
+	lowestCountValue := math.MaxInt
+
+	if len(input) == 0 {
+		return 0, 0
+	}
+
+	for key, value := range input {
+		if value < lowestCountValue {
+			lowestCountMapKey = key
+			lowestCountValue = value
+		}
+	}
+
+	return lowestCountMapKey, lowestCountValue
+}
+
+func DeleteMapEntry(input map[int]int, key int) map[int]int {
+	delete(input, key)
+
+	return input
 }
