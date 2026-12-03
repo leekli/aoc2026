@@ -24,9 +24,9 @@ func main() {
 	fmt.Println("Day 1, Part 1 result: ", part1Result)
 
 	// Part 2
-	// part2Result := Part2(rawInput)
+	part2Result := Part2(rawInput)
 
-	// fmt.Println("Day 1, Part 2 result: ", part2Result)
+	fmt.Println("Day 1, Part 2 result: ", part2Result)
 }
 
 func Part1(input string) int {
@@ -57,7 +57,33 @@ func Part1(input string) int {
 }
 
 func Part2(input string) int {
-	return 0
+	// ONLY NEW STEP: REARRANGE THE INPUT INTO BEST POSSIBLE JUMPS
+	rearrangedInput := RearrangeInstructions(input)
+
+	// convert instructions to list
+	instructionsList := ConvertInstructionsToList(rearrangedInput)
+
+	// generate repeated waypoints string
+	wayPointsStr := GetRepeatedWaypointsString(instructionsList)
+
+	// set up distance travelled var
+	totalDistance := 0
+
+	// Set up initital starting position of waypoints string at the start
+	startPos := 0
+
+	// loop through instructions list, do TravelSingleDistance for each tracking: startpos, endpos, distance travelled individually
+	for i := 0; i < len(instructionsList); i++ {
+		travelTo := string(instructionsList[i])
+
+		singleDistance, endPos := TravelSingleDistance(wayPointsStr, travelTo, startPos)
+
+		totalDistance += singleDistance
+		startPos = endPos
+	}
+
+	// return distance travelled var
+	return totalDistance
 }
 
 func readFileToString(filePath string) (string, error) {
@@ -116,4 +142,101 @@ func TravelSingleDistance(waypointString string, travelTo string, startPos int) 
 	}
 
 	return distanceTravelled, endPos
+}
+
+func FindJumpCount(source string, dest string) int {
+	waypointString := "roygbv"
+
+	jumpCount := 0
+
+	sourcePos := strings.Index(waypointString, source)
+	destPos := strings.Index(waypointString, dest)
+
+	jumpCount = destPos - sourcePos
+
+	if jumpCount < 0 {
+		jumpCount = 6 + jumpCount
+	}
+
+	if jumpCount == 0 {
+		jumpCount = 6
+	}
+
+	return jumpCount
+}
+
+func BuildInstructionsMap(input string) map[string]int {
+	occCount := make(map[string]int)
+
+	for i := 0; i < len(input); i++ {
+		elem := string(input[i])
+
+		_, ok := occCount[elem]
+
+		if ok {
+			occCount[elem]++
+		} else {
+			occCount[elem] = 1
+		}
+	}
+
+	return occCount
+}
+
+func RearrangeInstructions(input string) string {
+	waypointString := "roygbv"
+	rearrangedStr := ""
+
+	if len(input) == 1 {
+		return input
+	}
+
+	// build instructions map
+	instructionsMap := BuildInstructionsMap(input)
+
+	// put 'r' at start of string, decrement and remove from map (delete if now 0). always starts @ r
+	rearrangedStr += "r"
+
+	instructionsMap["r"]--
+
+	rValue, _ := instructionsMap["r"]
+
+	if rValue <= 0 {
+		delete(instructionsMap, "r")
+	}
+
+	// loop through map and work through each instruction to find the highest distance between the 2 chars, track distance
+	// largest number wins, add to stringbuilder, remove from map (delete if empty), start again
+	highestJumpCount := 0
+
+	for len(instructionsMap) > 0 {
+		for key, _ := range instructionsMap {
+			strLastChar := rearrangedStr[len(rearrangedStr)-1:]
+
+			jumpCount := FindJumpCount(strLastChar, key)
+
+			if jumpCount > highestJumpCount {
+				highestJumpCount = jumpCount
+			}
+		}
+
+		latestChar := rearrangedStr[len(rearrangedStr)-1:]
+		sourcePos := strings.Index(waypointString, latestChar)
+		jumpToPos := (sourcePos + highestJumpCount) % len(waypointString)
+		charToAdd := string(waypointString[jumpToPos])
+
+		rearrangedStr += charToAdd
+
+		instructionsMap[charToAdd]--
+
+		value, _ := instructionsMap[charToAdd]
+
+		if value <= 0 {
+			delete(instructionsMap, charToAdd)
+		}
+
+		highestJumpCount = 0
+	}
+
+	return rearrangedStr
 }

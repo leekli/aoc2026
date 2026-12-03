@@ -125,3 +125,149 @@ func TestPart1_ReturnsDistanceTravelled_WithTestData(t *testing.T) {
 
 	assert.Equal(t, 35, output, "output should be 35")
 }
+
+func TestFindJumpCount_ReturnsJumpCount(t *testing.T) {
+	source := "r"
+	dest := "v"
+
+	output := FindJumpCount(source, dest)
+
+	assert.Equal(t, 5, output, "output should be 5")
+
+	source = "v"
+	dest = "b"
+
+	output = FindJumpCount(source, dest)
+
+	assert.Equal(t, 5, output, "output should be 5")
+
+	source = "b"
+	dest = "y"
+
+	output = FindJumpCount(source, dest)
+
+	assert.Equal(t, 4, output, "output should be 4")
+
+	source = "o"
+	dest = "g"
+
+	output = FindJumpCount(source, dest)
+
+	assert.Equal(t, 2, output, "output should be 2")
+
+	source = "v"
+	dest = "r"
+
+	output = FindJumpCount(source, dest)
+
+	assert.Equal(t, 1, output, "output should be 1")
+
+	source = "r"
+	dest = "r"
+
+	output = FindJumpCount(source, dest)
+
+	assert.Equal(t, 6, output, "output should be 6")
+}
+
+func TestBuildInstructionsMap_ReturnsMapOfCounts(t *testing.T) {
+	input := "a"
+
+	output := BuildInstructionsMap(input)
+
+	getTestValueCount, ok := output["a"]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 1, getTestValueCount, "test value should be 1")
+
+	input = "abc"
+
+	output = BuildInstructionsMap(input)
+
+	getTestValueCount, ok = output["a"]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 1, getTestValueCount, "test value should be 1")
+
+	getTestValueCount, ok = output["b"]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 1, getTestValueCount, "test value should be 1")
+
+	input = "abbccc"
+
+	output = BuildInstructionsMap(input)
+
+	getTestValueCount, ok = output["a"]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 1, getTestValueCount, "test value should be 1")
+
+	getTestValueCount, ok = output["b"]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 2, getTestValueCount, "test value should be 2")
+
+	getTestValueCount, ok = output["c"]
+
+	assert.Equal(t, true, ok, "ok should be true")
+	assert.Equal(t, 3, getTestValueCount, "test value should be 3")
+}
+
+func TestRearrangeInstructions_ReturnsRearrangedString_SingleInput(t *testing.T) {
+	instructions := "r"
+
+	rearrangedOutput := RearrangeInstructions(instructions)
+
+	assert.Equal(t, 1, len(rearrangedOutput), "length should be 1")
+	assert.Equal(t, "r", rearrangedOutput, "distance should be 'r'")
+}
+
+func TestRearrangeInstructions_ReturnsRearrangedString_NoNeedRearrange(t *testing.T) {
+	instructions := "ro"
+
+	rearrangedOutput := RearrangeInstructions(instructions)
+
+	assert.Equal(t, 2, len(rearrangedOutput), "length should be 2")
+	assert.Equal(t, "ro", rearrangedOutput, "distance should be 'ro'")
+
+	instructions = "rybryb"
+
+	rearrangedOutput = RearrangeInstructions(instructions)
+
+	assert.Equal(t, 6, len(rearrangedOutput), "length should be 6")
+	assert.Equal(t, "rrbbyy", rearrangedOutput, "distance should be 'rrbbyy'")
+
+	instructions = "vrvbvg"
+
+	rearrangedOutput = RearrangeInstructions(instructions)
+
+	assert.Equal(t, 6, len(rearrangedOutput), "length should be 6")
+	assert.Equal(t, "rvvvbg", rearrangedOutput, "distance should be 'rvvvbg'")
+}
+
+func TestPart2_ReturnsDistanceTravelled_WithTestData(t *testing.T) {
+	instructions := "rybryb"
+
+	output := Part2(instructions)
+
+	assert.Equal(t, 32, output, "output should be 32")
+
+	instructions = "vrvbvg"
+
+	output = Part2(instructions)
+
+	assert.Equal(t, 33, output, "output should be 33")
+
+	instructions = "groovyyoyo"
+
+	output = Part2(instructions)
+
+	assert.Equal(t, 55, output, "output should be 55")
+
+	instructions = "roygbvroygbvroygbv"
+
+	output = Part2(instructions)
+
+	assert.Equal(t, 103, output, "output should be 103")
+}
